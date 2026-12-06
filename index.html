@@ -126,7 +126,6 @@
 
         input:focus, select:focus { outline: none; border-color: var(--acento); }
 
-        /* Botón compacto para fecha */
         .fila-fecha {
             display: flex;
             align-items: center;
@@ -188,15 +187,16 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
         }
 
         .info-mov strong { display: block; font-size: 15px; }
         .info-mov small { color: var(--texto-sec); font-size: 12px; }
-        .derecha-mov { display: flex; align-items: center; gap: 8px; }
+        .derecha-mov { display: flex; align-items: center; gap: 6px; }
 
-        .monto-ganancia { color: var(--verde); font-weight: 700; }
-        .monto-deuda { color: var(--amarillo); font-weight: 700; }
-        .monto-gasto { color: var(--rojo); font-weight: 700; }
+        .monto-ganancia { color: var(--verde); font-weight: 700; margin-right: 4px; }
+        .monto-deuda { color: var(--amarillo); font-weight: 700; margin-right: 4px; }
+        .monto-gasto { color: var(--rojo); font-weight: 700; margin-right: 4px; }
 
         .btn-mini {
             border: none;
@@ -211,7 +211,6 @@
         .btn-editar { background: rgba(99, 102, 241, 0.15); color: var(--acento); }
         .btn-borrar { background: rgba(239, 68, 68, 0.15); color: var(--rojo); }
 
-        /* Caja de edición dentro del registro */
         .caja-edicion {
             margin-top: 10px;
             padding-top: 10px;
@@ -277,7 +276,7 @@
         </button>
     </header>
 
-    <!-- VISTA 1: INICIO / CONTROL -->
+    <!-- VISTA 1: INICIO / CONTROL (Con historial, editar y eliminar) -->
     <div id="vista-control" class="vista activa">
         <div class="balance-card">
             <span>Balance Disponible</span>
@@ -303,7 +302,7 @@
         </div>
 
         <div class="cabecera-lista">
-            <span class="titulo-seccion">Historial ordenado</span>
+            <span class="titulo-seccion">Historial de movimientos</span>
             <button class="btn-orden" id="btnOrden" onclick="cambiarOrden()">
                 ↓ Más recientes
             </button>
@@ -311,7 +310,7 @@
         <ul id="listaControl"></ul>
     </div>
 
-    <!-- VISTA 2: MOVIMIENTOS (Nuevo nombre más limpio) -->
+    <!-- VISTA 2: MOVIMIENTOS (Solo formulario limpio) -->
     <div id="vista-gestion" class="vista">
         <div class="panel">
             <span class="titulo-seccion" style="margin-bottom:8px; display:block;">
@@ -320,7 +319,6 @@
             <input type="number" id="monto" placeholder="Monto ($)">
             <input type="text" id="descripcion" placeholder="Concepto">
 
-            <!-- Botón compacto para editar la fecha -->
             <div class="fila-fecha">
                 <button type="button" class="btn-fecha-toggle" id="btnToggleFecha" onclick="toggleInputFecha()">
                     📅 Fecha: Hoy (Toca para editar)
@@ -340,11 +338,6 @@
                 </button>
             </div>
         </div>
-
-        <span class="titulo-seccion" style="margin-bottom:10px; display:block;">
-            Eliminar registros
-        </span>
-        <ul id="listaGestion"></ul>
     </div>
 </div>
 
@@ -388,7 +381,7 @@
     }
 
     function cambiarVista(vista) {
-        idEditando = null; // Cancela ediciones sin confirmar al cambiar de pestaña
+        idEditando = null;
         document.querySelectorAll('.vista').forEach(v => v.classList.remove('activa'));
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('activo'));
         document.getElementById('vista-' + vista).classList.add('activa');
@@ -463,9 +456,10 @@
     }
 
     function eliminarMovimiento(id) {
-        if (!confirm("¿Seguro que deseas eliminar este registro?")) return;
+        if (!confirm("¿Seguro que deseas eliminar este movimiento?")) return;
         movimientos = movimientos.filter(m => m.id !== id);
         localStorage.setItem('misFinanzasPro', JSON.stringify(movimientos));
+        if (idEditando === id) idEditando = null;
         renderizar();
     }
 
@@ -486,9 +480,7 @@
 
     function renderizar() {
         const ulControl = document.getElementById('listaControl');
-        const ulGestion = document.getElementById('listaGestion');
         ulControl.innerHTML = '';
-        ulGestion.innerHTML = '';
 
         let balance = 0;
         movimientos.forEach(m => {
@@ -512,7 +504,6 @@
             const montoFmt = `${signo}$${mov.monto.toLocaleString()}`;
             const sub = `${mov.fecha} • ${mov.tipo.toUpperCase()}`;
 
-            // Tarjeta en Inicio / Control (con modo edición y confirmación)
             const liControl = document.createElement('li');
             let htmlEdicion = '';
 
@@ -545,27 +536,12 @@
                     <div class="derecha-mov">
                         <span class="monto-${mov.tipo}">${montoFmt}</span>
                         <button class="btn-mini btn-editar" onclick="activarEdicion(${mov.id})">✏️</button>
+                        <button class="btn-mini btn-borrar" onclick="eliminarMovimiento(${mov.id})">✕</button>
                     </div>
                 </div>
                 ${htmlEdicion}
             `;
             ulControl.appendChild(liControl);
-
-            // Tarjeta en Movimientos (para eliminar)
-            const liGestion = document.createElement('li');
-            liGestion.innerHTML = `
-                <div class="item-fila">
-                    <div class="info-mov">
-                        <strong>${mov.descripcion}</strong>
-                        <small>${sub}</small>
-                    </div>
-                    <div class="derecha-mov">
-                        <span class="monto-${mov.tipo}">${montoFmt}</span>
-                        <button class="btn-mini btn-borrar" onclick="eliminarMovimiento(${mov.id})">✕</button>
-                    </div>
-                </div>
-            `;
-            ulGestion.appendChild(liGestion);
         });
     }
 
