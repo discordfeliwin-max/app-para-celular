@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Finanzas</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --fondo: #0f172a;
+            --tarjeta: #1e293b;
+            --texto: #f8fafc;
+            --texto-sec: #94a3b8;
+            --borde: rgba(255, 255, 255, 0.08);
+            --acento: #6366f1;
+            --verde: #10b981;
+            --amarillo: #f59e0b;
+            --rojo: #ef4444;
+        }
+
+        body.tema-claro {
+            --fondo: #f1f5f9;
+            --tarjeta: #ffffff;
+            --texto: #0f172a;
+            --texto-sec: #64748b;
+            --borde: rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--fondo);
+            color: var(--texto);
+            margin: 0;
+            padding: 16px 16px 95px;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .contenedor { max-width: 440px; margin: auto; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        header h2 { margin: 0; font-size: 20px; }
+
+        .btn-tema {
+            background: var(--tarjeta);
+            color: var(--texto);
+            border: 1px solid var(--borde);
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .vista { display: none; }
+        .vista.activa { display: block; animation: aparecer 0.2s ease; }
+
+        @keyframes aparecer {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            padding: 22px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.25);
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .balance-card span { font-size: 13px; opacity: 0.9; }
+        .balance-card h1 { margin: 6px 0 0; font-size: 32px; }
+
+        .panel {
+            background: var(--tarjeta);
+            padding: 16px;
+            border-radius: 18px;
+            margin-bottom: 16px;
+            border: 1px solid var(--borde);
+        }
+
+        .cabecera-lista {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .titulo-seccion {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--texto-sec);
+            text-transform: uppercase;
+            margin: 0;
+        }
+
+        .btn-orden {
+            background: var(--tarjeta);
+            color: var(--acento);
+            border: 1px solid var(--borde);
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 6px 0;
+            background: var(--fondo);
+            border: 1px solid var(--borde);
+            border-radius: 12px;
+            color: var(--texto);
+            box-sizing: border-box;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus { outline: none; border-color: var(--acento); }
+
+        /* Botón compacto para fecha */
+        .fila-fecha {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 6px 0;
+        }
+
+        .btn-fecha-toggle {
+            background: rgba(99, 102, 241, 0.12);
+            color: var(--acento);
+            border: 1px dashed var(--acento);
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            text-align: left;
+        }
+
+        .oculto { display: none; }
+
+        .botones-accion {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 12px 8px;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .btn-ganancia { background: var(--verde); }
+        .btn-deuda { background: var(--amarillo); color: #0f172a; }
+        .btn-gasto { background: var(--rojo); }
+
+        .fechas { display: flex; gap: 8px; }
+        .acciones-filtro { display: flex; gap: 8px; margin-top: 8px; }
+        .btn-filtro { background: var(--acento); flex: 2; }
+        .btn-todos { background: #475569; flex: 1; }
+
+        ul { list-style: none; padding: 0; margin: 0; }
+        li {
+            background: var(--tarjeta);
+            padding: 14px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            border: 1px solid var(--borde);
+        }
+
+        .item-fila {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .info-mov strong { display: block; font-size: 15px; }
+        .info-mov small { color: var(--texto-sec); font-size: 12px; }
+        .derecha-mov { display: flex; align-items: center; gap: 8px; }
+
+        .monto-ganancia { color: var(--verde); font-weight: 700; }
+        .monto-deuda { color: var(--amarillo); font-weight: 700; }
+        .monto-gasto { color: var(--rojo); font-weight: 700; }
+
+        .btn-mini {
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .btn-editar { background: rgba(99, 102, 241, 0.15); color: var(--acento); }
+        .btn-borrar { background: rgba(239, 68, 68, 0.15); color: var(--rojo); }
+
+        /* Caja de edición dentro del registro */
+        .caja-edicion {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--borde);
+        }
+
+        .fila-doble { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+        .botones-confirmar {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .btn-confirmar { background: var(--verde); flex: 2; }
+        .btn-cancelar { background: #475569; flex: 1; }
+
+        .nav-inferior {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--tarjeta);
+            border-top: 1px solid var(--borde);
+            display: flex;
+            justify-content: center;
+            padding: 10px 16px;
+            z-index: 100;
+        }
+
+        .nav-contenedor {
+            max-width: 440px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            color: var(--texto-sec);
+            border: none;
+            padding: 10px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .nav-btn.activo {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--acento);
+        }
+    </style>
+</head>
+<body>
+
+<div class="contenedor">
+    <header>
+        <h2>Mis Finanzas</h2>
+        <button class="btn-tema" id="btnTema" onclick="alternarTema()">
+            ☀️ Modo Claro
+        </button>
+    </header>
+
+    <!-- VISTA 1: INICIO / CONTROL -->
+    <div id="vista-control" class="vista activa">
+        <div class="balance-card">
+            <span>Balance Disponible</span>
+            <h1 id="saldoTotal">$0</h1>
+        </div>
+
+        <div class="panel">
+            <span class="titulo-seccion" style="margin-bottom:8px; display:block;">
+                Filtrar por fechas
+            </span>
+            <div class="fechas">
+                <input type="date" id="fechaInicio">
+                <input type="date" id="fechaFin">
+            </div>
+            <div class="acciones-filtro">
+                <button class="btn btn-filtro" onclick="filtrarPorFechas()">
+                    Buscar
+                </button>
+                <button class="btn btn-todos" onclick="resetearFiltro()">
+                    Ver todo
+                </button>
+            </div>
+        </div>
+
+        <div class="cabecera-lista">
+            <span class="titulo-seccion">Historial ordenado</span>
+            <button class="btn-orden" id="btnOrden" onclick="cambiarOrden()">
+                ↓ Más recientes
+            </button>
+        </div>
+        <ul id="listaControl"></ul>
+    </div>
+
+    <!-- VISTA 2: MOVIMIENTOS (Nuevo nombre más limpio) -->
+    <div id="vista-gestion" class="vista">
+        <div class="panel">
+            <span class="titulo-seccion" style="margin-bottom:8px; display:block;">
+                Nuevo movimiento
+            </span>
+            <input type="number" id="monto" placeholder="Monto ($)">
+            <input type="text" id="descripcion" placeholder="Concepto">
+
+            <!-- Botón compacto para editar la fecha -->
+            <div class="fila-fecha">
+                <button type="button" class="btn-fecha-toggle" id="btnToggleFecha" onclick="toggleInputFecha()">
+                    📅 Fecha: Hoy (Toca para editar)
+                </button>
+            </div>
+            <input type="date" id="fecha" class="oculto" onchange="actualizarTextoFecha()">
+
+            <div class="botones-accion">
+                <button class="btn btn-ganancia" onclick="agregarMovimiento('ganancia')">
+                    + Ganancia
+                </button>
+                <button class="btn btn-deuda" onclick="agregarMovimiento('deuda')">
+                    Pagar Deuda
+                </button>
+                <button class="btn btn-gasto" onclick="agregarMovimiento('gasto')">
+                    - Gasto
+                </button>
+            </div>
+        </div>
+
+        <span class="titulo-seccion" style="margin-bottom:10px; display:block;">
+            Eliminar registros
+        </span>
+        <ul id="listaGestion"></ul>
+    </div>
+</div>
+
+<nav class="nav-inferior">
+    <div class="nav-contenedor">
+        <button class="nav-btn activo" id="tab-control" onclick="cambiarVista('control')">
+            📊 Inicio / Control
+        </button>
+        <button class="nav-btn" id="tab-gestion" onclick="cambiarVista('gestion')">
+            ➕ Movimientos
+        </button>
+    </div>
+</nav>
+<script>
+    const inputFecha = document.getElementById('fecha');
+    inputFecha.valueAsDate = new Date();
+
+    let movimientos = JSON.parse(localStorage.getItem('misFinanzasPro')) || [];
+    let ordenDescendente = true;
+    let idEditando = null;
+    let filtroActivo = null;
+
+    if (localStorage.getItem('temaApp') === 'claro') {
+        document.body.classList.add('tema-claro');
+        document.getElementById('btnTema').innerText = '🌙 Modo Oscuro';
+    }
+
+    function alternarTema() {
+        const esClaro = document.body.classList.toggle('tema-claro');
+        localStorage.setItem('temaApp', esClaro ? 'claro' : 'oscuro');
+        document.getElementById('btnTema').innerText = esClaro ? '🌙 Modo Oscuro' : '☀️ Modo Claro';
+    }
+
+    function toggleInputFecha() {
+        inputFecha.classList.toggle('oculto');
+    }
+
+    function actualizarTextoFecha() {
+        const btn = document.getElementById('btnToggleFecha');
+        btn.innerText = `📅 Fecha elegida: ${inputFecha.value} (Editar)`;
+    }
+
+    function cambiarVista(vista) {
+        idEditando = null; // Cancela ediciones sin confirmar al cambiar de pestaña
+        document.querySelectorAll('.vista').forEach(v => v.classList.remove('activa'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('activo'));
+        document.getElementById('vista-' + vista).classList.add('activa');
+        document.getElementById('tab-' + vista).classList.add('activo');
+        renderizar();
+    }
+
+    function cambiarOrden() {
+        ordenDescendente = !ordenDescendente;
+        const btn = document.getElementById('btnOrden');
+        btn.innerText = ordenDescendente ? '↓ Más recientes' : '↑ Más antiguos';
+        renderizar();
+    }
+
+    function agregarMovimiento(tipo) {
+        const monto = parseFloat(document.getElementById('monto').value);
+        const descripcion = document.getElementById('descripcion').value.trim();
+        const fecha = inputFecha.value;
+
+        if (!monto || monto <= 0 || !descripcion || !fecha) {
+            alert("Completa el monto y el concepto.");
+            return;
+        }
+
+        movimientos.push({ id: Date.now(), tipo, monto, descripcion, fecha });
+        localStorage.setItem('misFinanzasPro', JSON.stringify(movimientos));
+
+        document.getElementById('monto').value = '';
+        document.getElementById('descripcion').value = '';
+        inputFecha.valueAsDate = new Date();
+        inputFecha.classList.add('oculto');
+        document.getElementById('btnToggleFecha').innerText = '📅 Fecha: Hoy (Toca para editar)';
+
+        cambiarVista('control');
+    }
+
+    function activarEdicion(id) {
+        idEditando = id;
+        renderizar();
+    }
+
+    function cancelarEdicion() {
+        idEditando = null;
+        renderizar();
+    }
+
+    function confirmarEdicion(id) {
+        const nuevaDesc = document.getElementById(`edit-desc-${id}`).value.trim();
+        const nuevoMonto = parseFloat(document.getElementById(`edit-monto-${id}`).value);
+        const nuevaFecha = document.getElementById(`edit-fecha-${id}`).value;
+        const nuevoTipo = document.getElementById(`edit-tipo-${id}`).value;
+
+        if (!nuevaDesc || !nuevoMonto || nuevoMonto <= 0 || !nuevaFecha) {
+            alert("Verifica que todos los datos sean válidos antes de confirmar.");
+            return;
+        }
+
+        const index = movimientos.findIndex(m => m.id === id);
+        if (index !== -1) {
+            movimientos[index] = {
+                id,
+                descripcion: nuevaDesc,
+                monto: nuevoMonto,
+                fecha: nuevaFecha,
+                tipo: nuevoTipo
+            };
+            localStorage.setItem('misFinanzasPro', JSON.stringify(movimientos));
+        }
+
+        idEditando = null;
+        renderizar();
+    }
+
+    function eliminarMovimiento(id) {
+        if (!confirm("¿Seguro que deseas eliminar este registro?")) return;
+        movimientos = movimientos.filter(m => m.id !== id);
+        localStorage.setItem('misFinanzasPro', JSON.stringify(movimientos));
+        renderizar();
+    }
+
+    function filtrarPorFechas() {
+        const inicio = document.getElementById('fechaInicio').value;
+        const fin = document.getElementById('fechaFin').value;
+        if (!inicio || !fin) return alert("Selecciona ambas fechas.");
+        filtroActivo = { inicio, fin };
+        renderizar();
+    }
+
+    function resetearFiltro() {
+        filtroActivo = null;
+        document.getElementById('fechaInicio').value = '';
+        document.getElementById('fechaFin').value = '';
+        renderizar();
+    }
+
+    function renderizar() {
+        const ulControl = document.getElementById('listaControl');
+        const ulGestion = document.getElementById('listaGestion');
+        ulControl.innerHTML = '';
+        ulGestion.innerHTML = '';
+
+        let balance = 0;
+        movimientos.forEach(m => {
+            if (m.tipo === 'ganancia') balance += m.monto;
+            else balance -= m.monto;
+        });
+        document.getElementById('saldoTotal').innerText = `$${balance.toLocaleString()}`;
+
+        let lista = [...movimientos];
+        if (filtroActivo) {
+            lista = lista.filter(m => m.fecha >= filtroActivo.inicio && m.fecha <= filtroActivo.fin);
+        }
+
+        lista.sort((a, b) => {
+            const diff = new Date(b.fecha) - new Date(a.fecha);
+            return ordenDescendente ? (diff || b.id - a.id) : (-diff || a.id - b.id);
+        });
+
+        lista.forEach(mov => {
+            const signo = mov.tipo === 'ganancia' ? '+' : '-';
+            const montoFmt = `${signo}$${mov.monto.toLocaleString()}`;
+            const sub = `${mov.fecha} • ${mov.tipo.toUpperCase()}`;
+
+            // Tarjeta en Inicio / Control (con modo edición y confirmación)
+            const liControl = document.createElement('li');
+            let htmlEdicion = '';
+
+            if (idEditando === mov.id) {
+                htmlEdicion = `
+                <div class="caja-edicion">
+                    <input type="text" id="edit-desc-${mov.id}" value="${mov.descripcion}">
+                    <div class="fila-doble">
+                        <input type="number" id="edit-monto-${mov.id}" value="${mov.monto}">
+                        <input type="date" id="edit-fecha-${mov.id}" value="${mov.fecha}">
+                    </div>
+                    <select id="edit-tipo-${mov.id}">
+                        <option value="ganancia" ${mov.tipo === 'ganancia' ? 'selected' : ''}>Ganancia</option>
+                        <option value="deuda" ${mov.tipo === 'deuda' ? 'selected' : ''}>Deuda</option>
+                        <option value="gasto" ${mov.tipo === 'gasto' ? 'selected' : ''}>Gasto</option>
+                    </select>
+                    <div class="botones-confirmar">
+                        <button class="btn btn-confirmar" onclick="confirmarEdicion(${mov.id})">✅ Confirmar</button>
+                        <button class="btn btn-cancelar" onclick="cancelarEdicion()">✕</button>
+                    </div>
+                </div>`;
+            }
+
+            liControl.innerHTML = `
+                <div class="item-fila">
+                    <div class="info-mov">
+                        <strong>${mov.descripcion}</strong>
+                        <small>${sub}</small>
+                    </div>
+                    <div class="derecha-mov">
+                        <span class="monto-${mov.tipo}">${montoFmt}</span>
+                        <button class="btn-mini btn-editar" onclick="activarEdicion(${mov.id})">✏️</button>
+                    </div>
+                </div>
+                ${htmlEdicion}
+            `;
+            ulControl.appendChild(liControl);
+
+            // Tarjeta en Movimientos (para eliminar)
+            const liGestion = document.createElement('li');
+            liGestion.innerHTML = `
+                <div class="item-fila">
+                    <div class="info-mov">
+                        <strong>${mov.descripcion}</strong>
+                        <small>${sub}</small>
+                    </div>
+                    <div class="derecha-mov">
+                        <span class="monto-${mov.tipo}">${montoFmt}</span>
+                        <button class="btn-mini btn-borrar" onclick="eliminarMovimiento(${mov.id})">✕</button>
+                    </div>
+                </div>
+            `;
+            ulGestion.appendChild(liGestion);
+        });
+    }
+
+    renderizar();
+</script>
+
+</body>
+</html>
