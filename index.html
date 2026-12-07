@@ -3,8 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mis Finanzas</title>
-    <link href="https://googleapis.com" rel="stylesheet">
+    <title>Mis Finanzas Pro</title>
     <style>
         :root {
             --fondo: #0f172a;
@@ -16,6 +15,7 @@
             --verde: #10b981;
             --amarillo: #f59e0b;
             --rojo: #ef4444;
+            --azul-claro: #38bdf8;
         }
 
         body.tema-claro {
@@ -35,7 +35,7 @@
             transition: background 0.3s, color 0.3s;
         }
 
-        .contenedor { max-width: 440px; margin: auto; }
+        .contenedor { max-width: 460px; margin: auto; }
 
         header {
             display: flex;
@@ -44,15 +44,17 @@
             margin-bottom: 16px;
         }
 
-        header h2 { margin: 0; font-size: 20px; }
+        header h2 { margin: 0; font-size: 19px; }
+        .header-btns { display: flex; gap: 6px; }
 
-        .btn-tema {
+        .btn-top {
             background: var(--tarjeta);
             color: var(--texto);
             border: 1px solid var(--borde);
-            padding: 7px 12px;
-            border-radius: 20px;
+            padding: 7px 10px;
+            border-radius: 12px;
             font-size: 12px;
+            font-weight: 600;
             cursor: pointer;
         }
 
@@ -67,7 +69,7 @@
         .balance-card {
             background: linear-gradient(135deg, #4f46e5, #7c3aed);
             color: white;
-            padding: 22px;
+            padding: 20px;
             border-radius: 20px;
             box-shadow: 0 10px 25px rgba(79, 70, 229, 0.25);
             margin-bottom: 16px;
@@ -75,7 +77,16 @@
         }
 
         .balance-card span { font-size: 13px; opacity: 0.9; }
-        .balance-card h1 { margin: 6px 0 0; font-size: 32px; }
+        .balance-card h1 { margin: 4px 0; font-size: 32px; }
+
+        .etiqueta-filtro {
+            display: inline-block;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            margin-top: 4px;
+        }
 
         .panel {
             background: var(--tarjeta);
@@ -93,10 +104,11 @@
         }
 
         .titulo-seccion {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
             color: var(--texto-sec);
             text-transform: uppercase;
+            letter-spacing: 0.5px;
             margin: 0;
         }
 
@@ -110,11 +122,10 @@
             font-weight: 600;
             cursor: pointer;
         }
-
         input, select {
             width: 100%;
-            padding: 12px;
-            margin: 6px 0;
+            padding: 11px 12px;
+            margin: 5px 0;
             background: var(--fondo);
             border: 1px solid var(--borde);
             border-radius: 12px;
@@ -126,11 +137,50 @@
 
         input:focus, select:focus { outline: none; border-color: var(--acento); }
 
-        .fila-fecha {
+        .chips-scroll {
             display: flex;
-            align-items: center;
             gap: 8px;
-            margin: 6px 0;
+            overflow-x: auto;
+            padding: 6px 0;
+            scrollbar-width: none;
+        }
+        .chips-scroll::-webkit-scrollbar { display: none; }
+
+        .chip {
+            background: var(--fondo);
+            color: var(--texto);
+            border: 1px solid var(--borde);
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .chip.activo {
+            background: var(--acento);
+            color: white;
+            border-color: var(--acento);
+        }
+
+        .fav-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .btn-fav {
+            background: rgba(99, 102, 241, 0.12);
+            color: var(--texto);
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            padding: 8px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            text-align: left;
+            cursor: pointer;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .btn-fecha-toggle {
@@ -144,9 +194,10 @@
             cursor: pointer;
             width: 100%;
             text-align: left;
+            margin: 6px 0;
         }
 
-        .oculto { display: none; }
+        .oculto { display: none !important; }
 
         .botones-accion {
             display: grid;
@@ -156,7 +207,7 @@
         }
 
         .btn {
-            padding: 12px 8px;
+            padding: 11px 8px;
             border: none;
             border-radius: 12px;
             color: white;
@@ -168,8 +219,11 @@
         .btn-ganancia { background: var(--verde); }
         .btn-deuda { background: var(--amarillo); color: #0f172a; }
         .btn-gasto { background: var(--rojo); }
+        .btn-primario { background: var(--acento); width: 100%; margin-top: 8px; }
+        .btn-wsp { background: #25d366; color: #0f172a; flex: 1; }
+        .btn-pdf { background: #3b82f6; flex: 1; }
 
-        .fechas { display: flex; gap: 8px; }
+        .fechas, .fila-doble { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .acciones-filtro { display: flex; gap: 8px; margin-top: 8px; }
         .btn-filtro { background: var(--acento); flex: 2; }
         .btn-todos { background: #475569; flex: 1; }
@@ -177,7 +231,7 @@
         ul { list-style: none; padding: 0; margin: 0; }
         li {
             background: var(--tarjeta);
-            padding: 14px;
+            padding: 13px;
             border-radius: 14px;
             margin-bottom: 10px;
             border: 1px solid var(--borde);
@@ -187,27 +241,26 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
         }
 
-        .info-mov strong { display: block; font-size: 15px; }
-        .info-mov small { color: var(--texto-sec); font-size: 12px; }
-        .derecha-mov { display: flex; align-items: center; gap: 6px; }
+        .info-mov strong { display: block; font-size: 14px; }
+        .info-mov small { color: var(--texto-sec); font-size: 11px; }
+        .derecha-mov { display: flex; align-items: center; gap: 5px; }
 
-        .monto-ganancia { color: var(--verde); font-weight: 700; margin-right: 4px; }
-        .monto-deuda { color: var(--amarillo); font-weight: 700; margin-right: 4px; }
-        .monto-gasto { color: var(--rojo); font-weight: 700; margin-right: 4px; }
+        .monto-ganancia { color: var(--verde); font-weight: 700; font-size: 14px; }
+        .monto-deuda { color: var(--amarillo); font-weight: 700; font-size: 14px; }
+        .monto-gasto { color: var(--rojo); font-weight: 700; font-size: 14px; }
 
         .btn-mini {
             border: none;
-            width: 30px;
-            height: 30px;
+            width: 28px;
+            height: 28px;
             border-radius: 8px;
-            font-weight: bold;
             cursor: pointer;
-            font-size: 13px;
+            font-size: 12px;
         }
-
+        .btn-estrella { background: rgba(245, 158, 11, 0.15); color: var(--amarillo); }
         .btn-editar { background: rgba(99, 102, 241, 0.15); color: var(--acento); }
         .btn-borrar { background: rgba(239, 68, 68, 0.15); color: var(--rojo); }
 
@@ -217,16 +270,40 @@
             border-top: 1px solid var(--borde);
         }
 
-        .fila-doble { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-
-        .botones-confirmar {
-            display: flex;
-            gap: 8px;
-            margin-top: 8px;
-        }
-
+        .botones-confirmar { display: flex; gap: 8px; margin-top: 8px; }
         .btn-confirmar { background: var(--verde); flex: 2; }
         .btn-cancelar { background: #475569; flex: 1; }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .kpi-box {
+            background: var(--tarjeta);
+            padding: 14px;
+            border-radius: 14px;
+            border: 1px solid var(--borde);
+        }
+        .kpi-box small { color: var(--texto-sec); font-size: 11px; display: block; }
+        .kpi-box strong { font-size: 17px; margin-top: 4px; display: block; }
+
+        .barra-progreso-bg {
+            background: var(--fondo);
+            height: 12px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .barra-progreso-fill {
+            background: linear-gradient(90deg, var(--azul-claro), var(--verde));
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .chart-wrap { position: relative; max-height: 230px; margin: 10px auto; }
 
         .nav-inferior {
             position: fixed;
@@ -237,32 +314,50 @@
             border-top: 1px solid var(--borde);
             display: flex;
             justify-content: center;
-            padding: 10px 16px;
+            padding: 8px 12px;
             z-index: 100;
         }
 
         .nav-contenedor {
-            max-width: 440px;
+            max-width: 460px;
             width: 100%;
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px;
         }
 
         .nav-btn {
             background: transparent;
             color: var(--texto-sec);
             border: none;
-            padding: 10px;
+            padding: 9px 4px;
             border-radius: 12px;
             font-weight: 700;
-            font-size: 14px;
+            font-size: 12px;
             cursor: pointer;
         }
-
         .nav-btn.activo {
             background: rgba(99, 102, 241, 0.15);
             color: var(--acento);
+        }
+
+        @media print {
+            body { background: #ffffff !important; color: #000000 !important; padding: 0; }
+            .nav-inferior, .header-btns, .no-print, .btn-mini, .btn-orden { display: none !important; }
+            .vista { display: block !important; }
+            #vista-gestion, #vista-config { display: none !important; }
+            .panel, .kpi-box, li {
+                background: #ffffff !important;
+                color: #000000 !important;
+                border: 1px solid #cccccc !important;
+                box-shadow: none !important;
+            }
+            .balance-card {
+                background: #f3f4f6 !important;
+                color: #000000 !important;
+                border: 1px solid #999999 !important;
+                box-shadow: none !important;
+            }
         }
     </style>
 </head>
@@ -271,19 +366,23 @@
 <div class="contenedor">
     <header>
         <h2>Mis Finanzas</h2>
-        <button class="btn-tema" id="btnTema" onclick="alternarTema()">
-            ☀️ Modo Claro
-        </button>
+        <div class="header-btns">
+            <button class="btn-top" onclick="cambiarVista('config')">⚙️ Ajustes</button>
+            <button class="btn-top" id="btnTema" onclick="alternarTema()">☀️</button>
+        </div>
     </header>
 
-    <!-- VISTA 1: INICIO / CONTROL (Con historial, editar y eliminar) -->
+    <!-- VISTA 1: INICIO / CONTROL -->
     <div id="vista-control" class="vista activa">
         <div class="balance-card">
-            <span>Balance Disponible</span>
+            <span id="tituloBalance">Balance Disponible</span>
             <h1 id="saldoTotal">$0</h1>
+            <div id="badgeFiltro" class="etiqueta-filtro oculto">
+                Mostrando balance del periodo filtrado
+            </div>
         </div>
 
-        <div class="panel">
+        <div class="panel no-print">
             <span class="titulo-seccion" style="margin-bottom:8px; display:block;">
                 Filtrar por fechas
             </span>
@@ -292,12 +391,12 @@
                 <input type="date" id="fechaFin">
             </div>
             <div class="acciones-filtro">
-                <button class="btn btn-filtro" onclick="filtrarPorFechas()">
-                    Buscar
-                </button>
-                <button class="btn btn-todos" onclick="resetearFiltro()">
-                    Ver todo
-                </button>
+                <button class="btn btn-filtro" onclick="filtrarPorFechas()">Buscar</button>
+                <button class="btn btn-todos" onclick="resetearFiltro()">Ver todo</button>
+            </div>
+            <div class="acciones-filtro" style="margin-top:8px;">
+                <button class="btn btn-wsp" onclick="exportarWhatsApp('filtro')">📲 WhatsApp</button>
+                <button class="btn btn-pdf" onclick="window.print()">📄 Guardar PDF</button>
             </div>
         </div>
 
@@ -310,44 +409,156 @@
         <ul id="listaControl"></ul>
     </div>
 
-    <!-- VISTA 2: MOVIMIENTOS (Solo formulario limpio) -->
+    <!-- VISTA 2: MOVIMIENTOS -->
     <div id="vista-gestion" class="vista">
+        <div class="panel" id="panelFavoritos">
+            <span class="titulo-seccion" style="margin-bottom:6px; display:block;">
+                ⚡ Rápidos / Favoritos
+            </span>
+            <div class="fav-grid" id="contenedorFavoritos"></div>
+        </div>
+
         <div class="panel">
-            <span class="titulo-seccion" style="margin-bottom:8px; display:block;">
+            <span class="titulo-seccion" style="margin-bottom:6px; display:block;">
                 Nuevo movimiento
             </span>
             <input type="number" id="monto" placeholder="Monto ($)">
-            <input type="text" id="descripcion" placeholder="Concepto">
 
-            <div class="fila-fecha">
-                <button type="button" class="btn-fecha-toggle" id="btnToggleFecha" onclick="toggleInputFecha()">
-                    📅 Fecha: Hoy (Toca para editar)
-                </button>
+            <div class="chips-scroll" id="chipsCategorias">
+                <button type="button" class="chip" onclick="seleccionarCat('🍔 Comida', this)">🍔 Comida</button>
+                <button type="button" class="chip" onclick="seleccionarCat('🚌 Transporte', this)">🚌 Transporte</button>
+                <button type="button" class="chip" onclick="seleccionarCat('💡 Servicios', this)">💡 Servicios</button>
+                <button type="button" class="chip" onclick="seleccionarCat('🏠 Hogar', this)">🏠 Hogar</button>
+                <button type="button" class="chip" onclick="seleccionarCat('🛍️ Compras', this)">🛍️ Compras</button>
+                <button type="button" class="chip" onclick="seleccionarCat('💊 Salud', this)">💊 Salud</button>
+                <button type="button" class="chip" onclick="seleccionarCat('💼 Trabajo/Ventas', this)">💼 Trabajo</button>
+                <button type="button" class="chip activo" onclick="seleccionarCat('📦 Otros', this)">📦 Otros</button>
             </div>
+
+            <input type="text" id="descripcion" placeholder="Concepto o detalle">
+
+            <button type="button" class="btn-fecha-toggle" id="btnToggleFecha" onclick="toggleInputFecha()">
+                📅 Fecha: Hoy (Toca para editar)
+            </button>
             <input type="date" id="fecha" class="oculto" onchange="actualizarTextoFecha()">
 
             <div class="botones-accion">
-                <button class="btn btn-ganancia" onclick="agregarMovimiento('ganancia')">
-                    + Ganancia
-                </button>
-                <button class="btn btn-deuda" onclick="agregarMovimiento('deuda')">
-                    Pagar Deuda
-                </button>
-                <button class="btn btn-gasto" onclick="agregarMovimiento('gasto')">
-                    - Gasto
-                </button>
+                <button class="btn btn-ganancia" onclick="agregarMovimiento('ganancia')">+ Ganancia</button>
+                <button class="btn btn-deuda" onclick="agregarMovimiento('deuda')">Pagar Deuda</button>
+                <button class="btn btn-gasto" onclick="agregarMovimiento('gasto')">- Gasto</button>
             </div>
         </div>
     </div>
-</div>
 
-<nav class="nav-inferior">
+    <!-- VISTA 3: GRÁFICAS Y RESUMEN -->
+    <div id="vista-graficas" class="vista">
+        <div class="panel no-print">
+            <span class="titulo-seccion" style="margin-bottom:6px; display:block;">
+                Seleccionar Mes del Reporte
+            </span>
+            <input type="month" id="mesReporte" onchange="renderizarGraficas()">
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-box">
+                <small>Total Ganado</small>
+                <strong id="kpiGanado" style="color: var(--verde);">$0</strong>
+            </div>
+            <div class="kpi-box">
+                <small>Total Gastado</small>
+                <strong id="kpiGastado" style="color: var(--rojo);">$0</strong>
+            </div>
+            <div class="kpi-box">
+                <small>Deudas Pagadas</small>
+                <strong id="kpiDeuda" style="color: var(--amarillo);">$0</strong>
+            </div>
+            <div class="kpi-box">
+                <small>Balance Neto Mes</small>
+                <strong id="kpiNeto">$0</strong>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="cabecera-lista">
+                <span class="titulo-seccion">🎯 Meta de Ahorro Mensual</span>
+                <button class="btn-orden no-print" onclick="editarMetaAhorro()">Editar Meta</button>
+            </div>
+            <strong id="textoMeta" style="font-size: 14px;">Meta: $0</strong>
+            <div class="barra-progreso-bg">
+                <div class="barra-progreso-fill" id="barraMeta"></div>
+            </div>
+            <small id="termometroSalud" style="color: var(--texto-sec); font-size: 12px;"></small>
+        </div>
+
+        <div class="panel">
+            <span class="titulo-seccion">Ingresos vs. Salidas del Mes</span>
+            <div class="chart-wrap">
+                <canvas id="graficaFlujo"></canvas>
+            </div>
+            <p id="mensajeFlujo" style="font-size: 12px; color: var(--texto-sec); text-align: center; margin: 6px 0 0;"></p>
+        </div>
+
+        <div class="panel">
+            <span class="titulo-seccion">Gastos por Categoría</span>
+            <div class="chart-wrap">
+                <canvas id="graficaCategorias"></canvas>
+            </div>
+            <div id="detalleCategorias" style="font-size: 12px; margin-top: 8px;"></div>
+        </div>
+
+        <div class="acciones-filtro no-print">
+            <button class="btn btn-wsp" onclick="exportarWhatsApp('mes')">📲 Resumen WhatsApp</button>
+            <button class="btn btn-pdf" onclick="window.print()">📄 Guardar PDF</button>
+        </div>
+    </div>
+
+    <!-- VISTA 4: CONFIGURACIÓN -->
+    <div id="vista-config" class="vista">
+        <div class="panel">
+            <span class="titulo-seccion" style="margin-bottom:8px; display:block;">
+                💵 Sueldo / Ingreso Fijo Recurrente
+            </span>
+            <input type="number" id="cfgSueldoMonto" placeholder="Monto del sueldo ($)">
+            <div class="fila-doble">
+                <select id="cfgSueldoFrec">
+                    <option value="Mensual">Mensual</option>
+                    <option value="Quincenal">Quincenal</option>
+                    <option value="Semanal">Semanal</option>
+                </select>
+                <input type="date" id="cfgSueldoFecha">
+            </div>
+            <button class="btn btn-primario" onclick="guardarConfigSueldo()">Guardar Sueldo</button>
+            <button class="btn btn-ganancia" style="width:100%; margin-top:8px;" onclick="registrarSueldoAhora()">
+                + Registrar sueldo del periodo ahora
+            </button>
+        </div>
+
+        <div class="panel">
+            <span class="titulo-seccion" style="margin-bottom:8px; display:block;">
+                ✂️ Cierre de Periodo (Corte)
+            </span>
+            <small style="color:var(--texto-sec); display:block; margin-bottom:10px;">
+                Se ejecutará automáticamente según la frecuencia y fecha de tu sueldo.
+            </small>
+            <select id="cfgCorteArrastre">
+                <option value="mantener">Pasar saldo sobrante al nuevo periodo</option>
+                <option value="cero">Iniciar nuevo periodo en $0</option>
+            </select>
+            <button class="btn btn-primario" onclick="ejecutarCierrePeriodo()">
+                Ejecutar Corte Ahora
+            </button>
+        </div>
+
+<nav class="nav-inferior no-print">
     <div class="nav-contenedor">
         <button class="nav-btn activo" id="tab-control" onclick="cambiarVista('control')">
-            📊 Inicio / Control
+            📊 Control
         </button>
         <button class="nav-btn" id="tab-gestion" onclick="cambiarVista('gestion')">
             ➕ Movimientos
+        </button>
+        <button class="nav-btn" id="tab-graficas" onclick="cambiarVista('graficas')">
+            📈 Gráficas
         </button>
     </div>
 </nav>
@@ -355,38 +566,177 @@
     const inputFecha = document.getElementById('fecha');
     inputFecha.valueAsDate = new Date();
 
+    const hoyISO = new Date().toISOString().slice(0, 10);
+    document.getElementById('mesReporte').value = hoyISO.slice(0, 7);
+
     let movimientos = JSON.parse(localStorage.getItem('misFinanzasPro')) || [];
+    let cortes = JSON.parse(localStorage.getItem('misCortesPro')) || [];
+    let favoritos = JSON.parse(localStorage.getItem('misFavsPro')) || [];
+    let configApp = JSON.parse(localStorage.getItem('misConfigPro')) || {
+        sueldoMonto: 0,
+        sueldoFrec: 'Mensual',
+        sueldoFecha: hoyISO,
+        ultimoSueldoAuto: '',
+        corteFrec: 'Mensual',
+        corteFecha: hoyISO,
+        corteArrastre: 'mantener',
+        fechaInicioPeriodo: '',
+        saldoInicialPeriodo: 0,
+        metaAhorro: 500000
+    };
+
     let ordenDescendente = true;
     let idEditando = null;
     let filtroActivo = null;
+    let categoriaActual = '📦 Otros';
+    let chartFlujo = null;
+    let chartCat = null;
 
     if (localStorage.getItem('temaApp') === 'claro') {
         document.body.classList.add('tema-claro');
-        document.getElementById('btnTema').innerText = '🌙 Modo Oscuro';
+        document.getElementById('btnTema').innerText = '🌙';
     }
 
-    function alternarTema() {
-        const esClaro = document.body.classList.toggle('tema-claro');
-        localStorage.setItem('temaApp', esClaro ? 'claro' : 'oscuro');
-        document.getElementById('btnTema').innerText = esClaro ? '🌙 Modo Oscuro' : '☀️ Modo Claro';
+        function alternarTema() {
+            const esClaro = document.body.classList.toggle('tema-claro');
+            localStorage.setItem('temaApp', esClaro ? 'claro' : 'oscuro');
+            document.getElementById('btnTema').innerText = esClaro ? '🌙' : '☀️';
+            if (document.getElementById('vista-graficas').classList.contains('activa')) {
+                renderizarGraficas();
+            }
+        }
+
+    function verificarAutomatizaciones() {
+        if (configApp.sueldoMonto > 0 && configApp.sueldoFecha <= hoyISO) {
+            if (configApp.ultimoSueldoAuto !== configApp.sueldoFecha) {
+                ejecutarCierrePeriodo(true);
+                movimientos.push({
+                    id: Date.now(),
+                    tipo: 'ganancia',
+                    monto: Number(configApp.sueldoMonto),
+                    descripcion: `Sueldo (${configApp.sueldoFrec})`,
+                    categoria: '💼 Trabajo/Ventas',
+                    fecha: configApp.sueldoFecha
+                });
+                configApp.ultimoSueldoAuto = configApp.sueldoFecha;
+                localStorage.setItem('misFinanzasPro', JSON.stringify(movimientos));
+                localStorage.setItem('misConfigPro', JSON.stringify(configApp));
+            }
+        }
+        document.getElementById('cfgSueldoMonto').value = configApp.sueldoMonto || '';
+        document.getElementById('cfgSueldoFrec').value = configApp.sueldoFrec;
+        document.getElementById('cfgSueldoFecha').value = configApp.sueldoFecha;
+        document.getElementById('cfgCorteArrastre').value = configApp.corteArrastre;
+    }
+        function cambiarVista(vista) {
+            idEditando = null;
+            document.querySelectorAll('.vista').forEach(v => v.classList.remove('activa'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('activo'));
+            document.getElementById('vista-' + vista).classList.add('activa');
+
+            const tab = document.getElementById('tab-' + vista);
+            if (tab) tab.classList.add('activo');
+
+            if (vista === 'control') renderizar();
+            if (vista === 'gestion') renderizarFavoritos();
+            if (vista === 'graficas') renderizarGraficas();
+            if (vista === 'config') renderizarCortes();
+        }
+
+    let textoAutocompletado = '';
+
+    function seleccionarCat(cat, btn) {
+        categoriaActual = cat;
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('activo'));
+        btn.classList.add('activo');
+
+        const inputDesc = document.getElementById('descripcion');
+        const nombreLimpio = cat.replace(/^[^\s]+\s/, '');
+        if (!inputDesc.value.trim() || inputDesc.value.trim() === textoAutocompletado) {
+            inputDesc.value = nombreLimpio;
+            textoAutocompletado = nombreLimpio;
+        }
     }
 
-    function toggleInputFecha() {
-        inputFecha.classList.toggle('oculto');
-    }
+        function toggleInputFecha() {
+            inputFecha.classList.toggle('oculto');
+        }
 
-    function actualizarTextoFecha() {
-        const btn = document.getElementById('btnToggleFecha');
-        btn.innerText = `📅 Fecha elegida: ${inputFecha.value} (Editar)`;
-    }
+        function actualizarTextoFecha() {
+            const btn = document.getElementById('btnToggleFecha');
+            btn.innerText = `📅 Fecha elegida: ${inputFecha.value} (Editar)`;
+        }
 
-    function cambiarVista(vista) {
-        idEditando = null;
-        document.querySelectorAll('.vista').forEach(v => v.classList.remove('activa'));
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('activo'));
-        document.getElementById('vista-' + vista).classList.add('activa');
-        document.getElementById('tab-' + vista).classList.add('activo');
-        renderizar();
+        function agregarMovimiento(tipo) {
+            const monto = parseFloat(document.getElementById('monto').value);
+            const descripcion = document.getElementById('descripcion').value.trim();
+            const fecha = inputFecha.value;
+
+            if (!monto || monto <= 0 || !descripcion || !fecha) {
+                alert("Completa el monto y el concepto.");
+                return;
+            }
+
+            movimientos.push({
+                id: Date.now(),
+                tipo,
+                monto,
+                descripcion,
+                categoria: categoriaActual,
+                fecha
+            });
+            localStorage.setItem('misFinanzasPro', JSON.stringify(movimientos));
+
+            document.getElementById('monto').value = '';
+            document.getElementById('descripcion').value = '';
+            inputFecha.valueAsDate = new Date();
+            inputFecha.classList.add('oculto');
+            document.getElementById('btnToggleFecha').innerText = '📅 Fecha: Hoy (Toca para editar)';
+
+            cambiarVista('control');
+        }
+
+        function toggleFavorito(id) {
+            const mov = movimientos.find(m => m.id === id);
+            if (!mov) return;
+
+            const idx = favoritos.findIndex(f => f.descripcion === mov.descripcion && f.monto === mov.monto);
+            if (idx !== -1) {
+                favoritos.splice(idx, 1);
+            } else {
+                if (favoritos.length >= 4) favoritos.shift();
+                favoritos.push({
+                    descripcion: mov.descripcion,
+                    monto: mov.monto,
+                    categoria: mov.categoria || '📦 Otros'
+                });
+            }
+            localStorage.setItem('misFavsPro', JSON.stringify(favoritos));
+            renderizar();
+        }
+
+    function renderizarFavoritos() {
+        const cont = document.getElementById('contenedorFavoritos');
+        cont.innerHTML = '';
+
+        if (favoritos.length === 0) {
+            cont.innerHTML = '<small style="color:var(--texto-sec); grid-column:1/3;">Marca ☆ en tu historial para guardar favoritos aquí.</small>';
+            return;
+        }
+
+        favoritos.forEach(fav => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-fav';
+            btn.innerText = `${fav.descripcion} ($${fav.monto.toLocaleString()})`;
+            btn.onclick = () => {
+                document.getElementById('monto').value = fav.monto;
+                document.getElementById('descripcion').value = fav.descripcion;
+                textoAutocompletado = fav.descripcion;
+                categoriaActual = fav.categoria;
+            };
+            cont.appendChild(btn);
+        });
     }
 
     function cambiarOrden() {
@@ -396,37 +746,8 @@
         renderizar();
     }
 
-    function agregarMovimiento(tipo) {
-        const monto = parseFloat(document.getElementById('monto').value);
-        const descripcion = document.getElementById('descripcion').value.trim();
-        const fecha = inputFecha.value;
-
-        if (!monto || monto <= 0 || !descripcion || !fecha) {
-            alert("Completa el monto y el concepto.");
-            return;
-        }
-
-        movimientos.push({ id: Date.now(), tipo, monto, descripcion, fecha });
-        localStorage.setItem('misFinanzasPro', JSON.stringify(movimientos));
-
-        document.getElementById('monto').value = '';
-        document.getElementById('descripcion').value = '';
-        inputFecha.valueAsDate = new Date();
-        inputFecha.classList.add('oculto');
-        document.getElementById('btnToggleFecha').innerText = '📅 Fecha: Hoy (Toca para editar)';
-
-        cambiarVista('control');
-    }
-
-    function activarEdicion(id) {
-        idEditando = id;
-        renderizar();
-    }
-
-    function cancelarEdicion() {
-        idEditando = null;
-        renderizar();
-    }
+    function activarEdicion(id) { idEditando = id; renderizar(); }
+    function cancelarEdicion() { idEditando = null; renderizar(); }
 
     function confirmarEdicion(id) {
         const nuevaDesc = document.getElementById(`edit-desc-${id}`).value.trim();
@@ -435,14 +756,14 @@
         const nuevoTipo = document.getElementById(`edit-tipo-${id}`).value;
 
         if (!nuevaDesc || !nuevoMonto || nuevoMonto <= 0 || !nuevaFecha) {
-            alert("Verifica que todos los datos sean válidos antes de confirmar.");
+            alert("Verifica que los datos sean válidos.");
             return;
         }
 
-        const index = movimientos.findIndex(m => m.id === id);
-        if (index !== -1) {
-            movimientos[index] = {
-                id,
+        const idx = movimientos.findIndex(m => m.id === id);
+        if (idx !== -1) {
+            movimientos[idx] = {
+                ...movimientos[idx],
                 descripcion: nuevaDesc,
                 monto: nuevoMonto,
                 fecha: nuevaFecha,
@@ -450,13 +771,12 @@
             };
             localStorage.setItem('misFinanzasPro', JSON.stringify(movimientos));
         }
-
         idEditando = null;
         renderizar();
     }
 
     function eliminarMovimiento(id) {
-        if (!confirm("¿Seguro que deseas eliminar este movimiento?")) return;
+        if (!confirm("¿Eliminar este movimiento?")) return;
         movimientos = movimientos.filter(m => m.id !== id);
         localStorage.setItem('misFinanzasPro', JSON.stringify(movimientos));
         if (idEditando === id) idEditando = null;
@@ -478,20 +798,36 @@
         renderizar();
     }
 
+    function calcularTotales(lista) {
+        let ganado = 0, gastado = 0, deudas = 0;
+        lista.forEach(m => {
+            if (m.tipo === 'ganancia') ganado += m.monto;
+            else if (m.tipo === 'deuda') deudas += m.monto;
+            else gastado += m.monto;
+        });
+        return { ganado, gastado, deudas, neto: ganado - gastado - deudas };
+    }
+
     function renderizar() {
         const ulControl = document.getElementById('listaControl');
         ulControl.innerHTML = '';
 
-        let balance = 0;
-        movimientos.forEach(m => {
-            if (m.tipo === 'ganancia') balance += m.monto;
-            else balance -= m.monto;
-        });
-        document.getElementById('saldoTotal').innerText = `$${balance.toLocaleString()}`;
-
         let lista = [...movimientos];
+        const badge = document.getElementById('badgeFiltro');
+
         if (filtroActivo) {
             lista = lista.filter(m => m.fecha >= filtroActivo.inicio && m.fecha <= filtroActivo.fin);
+            const totFiltro = calcularTotales(lista);
+            document.getElementById('saldoTotal').innerText = `$${totFiltro.neto.toLocaleString()}`;
+            badge.classList.remove('oculto');
+        } else {
+            const basePeriodo = configApp.fechaInicioPeriodo
+                ? movimientos.filter(m => m.fecha >= configApp.fechaInicioPeriodo)
+                : movimientos;
+            const totGlobal = calcularTotales(basePeriodo);
+            const saldoReal = totGlobal.neto + (configApp.saldoInicialPeriodo || 0);
+            document.getElementById('saldoTotal').innerText = `$${saldoReal.toLocaleString()}`;
+            badge.classList.add('oculto');
         }
 
         lista.sort((a, b) => {
@@ -502,11 +838,10 @@
         lista.forEach(mov => {
             const signo = mov.tipo === 'ganancia' ? '+' : '-';
             const montoFmt = `${signo}$${mov.monto.toLocaleString()}`;
-            const sub = `${mov.fecha} • ${mov.tipo.toUpperCase()}`;
+            const catTxt = mov.categoria ? ` • ${mov.categoria}` : '';
+            const esFav = favoritos.some(f => f.descripcion === mov.descripcion && f.monto === mov.monto);
 
-            const liControl = document.createElement('li');
             let htmlEdicion = '';
-
             if (idEditando === mov.id) {
                 htmlEdicion = `
                 <div class="caja-edicion">
@@ -521,32 +856,227 @@
                         <option value="gasto" ${mov.tipo === 'gasto' ? 'selected' : ''}>Gasto</option>
                     </select>
                     <div class="botones-confirmar">
-                        <button class="btn btn-confirmar" onclick="confirmarEdicion(${mov.id})">✅ Confirmar</button>
-                        <button class="btn btn-cancelar" onclick="cancelarEdicion()">✕</button>
-                    </div>
-                </div>`;
-            }
+                            <button class="btn btn-confirmar" onclick="confirmarEdicion(${mov.id})">✅ Confirmar</button>
+                            <button class="btn btn-cancelar" onclick="cancelarEdicion()">✕</button>
+                        </div>
+                    </div>`;
+                }
 
-            liControl.innerHTML = `
-                <div class="item-fila">
-                    <div class="info-mov">
-                        <strong>${mov.descripcion}</strong>
-                        <small>${sub}</small>
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <div class="item-fila">
+                        <div class="info-mov">
+                            <strong>${mov.descripcion}</strong>
+                            <small>${mov.fecha}${catTxt}</small>
+                        </div>
+                        <div class="derecha-mov">
+                            <span class="monto-${mov.tipo}">${montoFmt}</span>
+                            <button class="btn-mini btn-estrella" onclick="toggleFavorito(${mov.id})">
+                                ${esFav ? '★' : '☆'}
+                            </button>
+                            <button class="btn-mini btn-editar" onclick="activarEdicion(${mov.id})">✏️</button>
+                            <button class="btn-mini btn-borrar" onclick="eliminarMovimiento(${mov.id})">✕</button>
+                        </div>
                     </div>
-                    <div class="derecha-mov">
-                        <span class="monto-${mov.tipo}">${montoFmt}</span>
-                        <button class="btn-mini btn-editar" onclick="activarEdicion(${mov.id})">✏️</button>
-                        <button class="btn-mini btn-borrar" onclick="eliminarMovimiento(${mov.id})">✕</button>
-                    </div>
-                </div>
-                ${htmlEdicion}
-            `;
-            ulControl.appendChild(liControl);
+                    ${htmlEdicion}
+                `;
+                ulControl.appendChild(li);
+            });
+        }
+
+        function editarMetaAhorro() {
+            const nueva = prompt("Ingresa tu meta de ahorro mensual ($):", configApp.metaAhorro || 0);
+            if (nueva !== null && !isNaN(parseFloat(nueva))) {
+                configApp.metaAhorro = parseFloat(nueva);
+                localStorage.setItem('misConfigPro', JSON.stringify(configApp));
+                renderizarGraficas();
+            }
+        }
+
+        function renderizarGraficas() {
+            const mes = document.getElementById('mesReporte').value;
+            const delMes = movimientos.filter(m => m.fecha.startsWith(mes));
+            const tot = calcularTotales(delMes);
+
+            document.getElementById('kpiGanado').innerText = `$${tot.ganado.toLocaleString()}`;
+            document.getElementById('kpiGastado').innerText = `$${tot.gastado.toLocaleString()}`;
+            document.getElementById('kpiDeuda').innerText = `$${tot.deudas.toLocaleString()}`;
+            document.getElementById('kpiNeto').innerText = `$${tot.neto.toLocaleString()}`;
+
+            const meta = configApp.metaAhorro || 1;
+            const ahorroActual = Math.max(0, tot.neto);
+            const pctMeta = Math.min(100, Math.round((ahorroActual / meta) * 100));
+            const falta = Math.max(0, meta - ahorroActual);
+
+            document.getElementById('textoMeta').innerText =
+                `Ahorro actual: $${ahorroActual.toLocaleString()} de $${meta.toLocaleString()} (${pctMeta}%)`;
+            document.getElementById('barraMeta').style.width = `${pctMeta}%`;
+
+            let msgSalud = "Ritmo equilibrado: tus finanzas están en calma.";
+            if (tot.ganado > 0) {
+                const ratio = (tot.gastado + tot.deudas) / tot.ganado;
+                if (ratio <= 0.7) {
+                    const extra = falta > 0 ? ` (faltan $${falta.toLocaleString()})` : ' ¡Cumplida!';
+                    msgSalud = `Excelente ritmo: llevas el ${pctMeta}% de tu meta${extra}.`;
+                } else if (ratio <= 1) {
+                    msgSalud = "Atención suave: tus salidas están cerca de tus ingresos este mes.";
+                } else {
+                    msgSalud = "Nota del mes: tus salidas superaron los ingresos del periodo.";
+                }
+            }
+            document.getElementById('termometroSalud').innerText = msgSalud;
+
+            const colorTexto = document.body.classList.contains('tema-claro') ? '#0f172a' : '#f8fafc';
+            const salidas = tot.gastado + tot.deudas;
+
+            if (chartFlujo) chartFlujo.destroy();
+            chartFlujo = new Chart(document.getElementById('graficaFlujo'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Ingresos', 'Salidas (Gastos + Deudas)'],
+                    datasets: [{
+                        data: [tot.ganado, salidas],
+                        backgroundColor: ['#10b981', '#ef4444'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { plugins: { legend: { labels: { color: colorTexto } } } }
+            });
+
+            const pctGasto = tot.ganado > 0 ? Math.round((salidas / tot.ganado) * 100) : 0;
+            document.getElementById('mensajeFlujo').innerText =
+                `Has utilizado el ${pctGasto}% de tus ingresos este mes.`;
+
+            const porCat = {};
+            delMes.filter(m => m.tipo !== 'ganancia').forEach(m => {
+                const c = m.categoria || '📦 Otros';
+                porCat[c] = (porCat[c] || 0) + m.monto;
+            });
+
+            const labelsCat = Object.keys(porCat);
+            const valoresCat = Object.values(porCat);
+            const colores = ['#6366f1', '#f59e0b', '#10b981', '#ec4899', '#38bdf8', '#8b5cf6', '#f43f5e'];
+
+            if (chartCat) chartCat.destroy();
+            chartCat = new Chart(document.getElementById('graficaCategorias'), {
+                type: 'pie',
+                data: {
+                    labels: labelsCat.length ? labelsCat : ['Sin gastos'],
+                    datasets: [{
+                        data: valoresCat.length ? valoresCat : [ 1 ],
+                        backgroundColor: valoresCat.length ? colores : ['#334155'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { plugins: { legend: { labels: { color: colorTexto } } } }
+            });
+
+            const divDet = document.getElementById('detalleCategorias');
+            divDet.innerHTML = labelsCat.map(c => {
+                const pct = salidas > 0 ? Math.round((porCat[c] / salidas) * 100) : 0;
+                return `<div style="display:flex; justify-content:space-between; padding:3px 0;">
+                    <span>${c}</span><strong>$${porCat[c].toLocaleString()} (${pct}%)</strong>
+                </div>`;
+            }).join('');
+        }
+
+        function guardarConfigSueldo() {
+            configApp.sueldoMonto = parseFloat(document.getElementById('cfgSueldoMonto').value) || 0;
+            configApp.sueldoFrec = document.getElementById('cfgSueldoFrec').value;
+            configApp.sueldoFecha = document.getElementById('cfgSueldoFecha').value || hoyISO;
+            localStorage.setItem('misConfigPro', JSON.stringify(configApp));
+            alert("Configuración de sueldo guardada.");
+        }
+
+    function registrarSueldoAhora() {
+        const monto = parseFloat(document.getElementById('cfgSueldoMonto').value) || configApp.sueldoMonto;
+        if (!monto || monto <= 0) return alert("Ingresa primero el monto del sueldo.");
+        movimientos.push({
+            id: Date.now(),
+            tipo: 'ganancia',
+            monto,
+            descripcion: 'Sueldo',
+            categoria: '💼 Trabajo/Ventas',
+            fecha: hoyISO
+        });
+        localStorage.setItem('misFinanzasPro', JSON.stringify(movimientos));
+        cambiarVista('control');
+    }
+
+    function ejecutarCierrePeriodo(esAutomatico = false) {
+        const frec = configApp.sueldoFrec || 'Mensual';
+        const fechaCorte = esAutomatico ? configApp.sueldoFecha : hoyISO;
+        const arrastre = document.getElementById('cfgCorteArrastre').value;
+        const base = configApp.fechaInicioPeriodo
+            ? movimientos.filter(m => m.fecha >= configApp.fechaInicioPeriodo)
+            : movimientos;
+        const tot = calcularTotales(base);
+        const saldoFinal = tot.neto + (configApp.saldoInicialPeriodo || 0);
+
+        cortes.unshift({
+            id: Date.now(),
+            fecha: fechaCorte,
+            frecuencia: frec,
+            ganado: tot.ganado,
+            gastado: tot.gastado,
+            deudas: tot.deudas,
+            saldoFinal
+        });
+
+        configApp.corteArrastre = arrastre;
+        configApp.fechaInicioPeriodo = hoyISO;
+        configApp.saldoInicialPeriodo = arrastre === 'mantener' ? saldoFinal : 0;
+        localStorage.setItem('misCortesPro', JSON.stringify(cortes));
+        localStorage.setItem('misConfigPro', JSON.stringify(configApp));
+        renderizarCortes();
+        if (!esAutomatico) alert("Corte guardado con éxito en el historial.");
+    }
+
+    function renderizarCortes() {
+        const ul = document.getElementById('listaCortes');
+        ul.innerHTML = cortes.length ? '' : 'Aún no hay cortes registrados.';
+        cortes.forEach(c => {
+            const li = document.createElement('li');
+            li.innerHTML = `<div class="info-mov">
+                <strong>Corte ${c.frecuencia} (${c.fecha})</strong>
+                <small>Ganado: $${c.ganado.toLocaleString()} | Gastado: $${c.gastado.toLocaleString()} | Deudas: $${c.deudas.toLocaleString()}</small>
+                <strong style="color:var(--acento); margin-top:4px;">Saldo Final: $${c.saldoFinal.toLocaleString()}</strong>
+            </div>`;
+            ul.appendChild(li);
         });
     }
 
+    function exportarWhatsApp(origen) {
+        let lista = movimientos;
+        let titulo = "Historial General";
+        if (origen === 'filtro' && filtroActivo) {
+            lista = movimientos.filter(m => m.fecha >= filtroActivo.inicio && m.fecha <= filtroActivo.fin);
+            titulo = `${filtroActivo.inicio} al ${filtroActivo.fin}`;
+        } else if (origen === 'mes') {
+            const mes = document.getElementById('mesReporte').value;
+            lista = movimientos.filter(m => m.fecha.startsWith(mes));
+            titulo = `Mes ${mes}`;
+        } else if (origen === 'corte' && cortes.length > 0) {
+            const c = cortes[0];
+            const msgCorte = `📊 *Resumen Corte ${c.frecuencia}*\n📅 Fecha: ${c.fecha}\n✅ Ganado: $${c.ganado.toLocaleString()}\n🔻 Gastado: $${c.gastado.toLocaleString()}\n💳 Deudas: $${c.deudas.toLocaleString()}\n💰 *Balance Final: $${c.saldoFinal.toLocaleString()}*`;
+            window.open(`https://wa.me{encodeURIComponent(msgCorte)}`, '_blank');
+            return;
+        }
+        const tot = calcularTotales(lista);
+        const top3 = [...lista]
+            .filter(m => m.tipo !== 'ganancia')
+            .sort((a, b) => b.monto - a.monto)
+            .slice(0, 3)
+            .map((m, i) => `${i + 1}. ${m.descripcion}: $${m.monto.toLocaleString()}`)
+            .join('\n') || 'Sin gastos registrados';
+        const texto = `📊 *Resumen Mis Finanzas*\n🗓️ *Periodo:* ${titulo}\n\n✅ *Total Ganado:* $${tot.ganado.toLocaleString()}\n🔻 *Total Gastado:* $${tot.gastado.toLocaleString()}\n💳 *Deudas Pagadas:* $${tot.deudas.toLocaleString()}\n💰 *Balance Final:* $${tot.neto.toLocaleString()}\n\n🏆 *Top 3 Salidas:*\n${top3}`;
+        if (navigator.clipboard) navigator.clipboard.writeText(texto);
+        window.open(`https://wa.me{encodeURIComponent(texto)}`, '_blank');
+    }
+
+    verificarAutomatizaciones();
     renderizar();
 </script>
-
 </body>
 </html>
+
