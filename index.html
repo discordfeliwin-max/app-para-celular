@@ -317,8 +317,7 @@
             padding: 8px 12px;
             z-index: 100;
         }
-
-        .nav-contenedor {
+          .nav-contenedor {
             max-width: 460px;
             width: 100%;
             display: grid;
@@ -418,7 +417,7 @@
             <div class="fav-grid" id="contenedorFavoritos"></div>
         </div>
 
-        <div class="panel">
+        <   div class="panel">
             <span class="titulo-seccion" style="margin-bottom:6px; display:block;">
                 Nuevo movimiento
             </span>
@@ -549,7 +548,15 @@
             </button>
         </div>
 
+        <div class="cabecera-lista">
+            <span class="titulo-seccion">📜 Historial de Cortes</span>
+            <button class="btn-orden" onclick="exportarWhatsApp('corte')">📲 Enviar último corte</button>
+        </div>
+        <ul id="listaCortes"></ul>
+    </div>
+
 <nav class="nav-inferior no-print">
+
     <div class="nav-contenedor">
         <button class="nav-btn activo" id="tab-control" onclick="cambiarVista('control')">
             📊 Control
@@ -562,6 +569,7 @@
         </button>
     </div>
 </nav>
+
 <script>
     const inputFecha = document.getElementById('fecha');
     inputFecha.valueAsDate = new Date();
