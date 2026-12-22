@@ -1015,21 +1015,48 @@ function obtenerMensajeRotativo() {
     return MENSAJES_RECORDATORIO[nuevoIndice];
 }
 
+function enviarNotificacionSistema(titulo, cuerpo) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.ready.then(reg => {
+            reg.showNotification(titulo, { body: cuerpo, icon: 'icon-192.png' });
+        }).catch(() => new Notification(titulo, { body: cuerpo }));
+    } else {
+        try {
+            new Notification(titulo, { body: cuerpo });
+        } catch (e) {
+            console.warn('Notificación bloqueada por el navegador:', e);
+        }
+    }
+}
+
 function guardarConfigNotificacion() {
     const activa = obtenerElemento('cfgNotifActiva').value === 'si';
     const hora = obtenerElemento('cfgNotifHora').value || '20:00';
 
     configuracionApp.notifActiva = activa;
     configuracionApp.notifHora = hora;
+    configuracionApp.ultimoAvisoFecha = '';
     guardarEnStorage(CLAVES_STORAGE.CONFIG, configuracionApp);
 
-    if (activa && 'Notification' in window && Notification.permission === 'default') {
-        Notification.requestPermission();
+    if (!activa) {
+        alert('Recordatorio diario desactivado.');
+        return;
     }
 
-    alert(activa
-        ? `Recordatorio activado para las ${hora}.`
-        : 'Recordatorio diario desactivado.');
+    if ('Notification' in window) {
+        Notification.requestPermission().then(permiso => {
+            if (permiso === 'granted') {
+                enviarNotificacionSistema('Mis Finanzas • ¡Listo!', `Te avisaré a las ${hora} si no has anotado hoy.`);
+            } else {
+                alert('Permiso de notificación bloqueado en el navegador. Te avisaré con banner dentro de la app.');
+            }
+        });
+    }
+
+    alert(`Recordatorio activado para las ${hora}.`);
+    verificarRecordatorioDiario();
 }
 
 function mostrarBannerRecordatorio(mensaje) {
@@ -1047,9 +1074,13 @@ function mostrarBannerRecordatorio(mensaje) {
 
 function verificarRecordatorioDiario() {
     if (configuracionApp.notifActiva === false) return;
-    if (configuracionApp.ultimoAvisoFecha === FECHA_HOY_ISO) return;
 
-    const hayMovimientosHoy = movimientos.some(m => m.fecha === FECHA_HOY_ISO && !m.esBaseInicial);
+    const hoyLocal = new Date().toLocaleDateString('en-CA');
+    if (configuracionApp.ultimoAvisoFecha === hoyLocal) return;
+
+    const hayMovimientosHoy = movimientos.some(
+        m => m.fecha === hoyLocal && !m.esBaseInicial && !m.idDeudaOrigen
+    );
     if (hayMovimientosHoy) return;
 
     const ahora = new Date();
@@ -1059,14 +1090,11 @@ function verificarRecordatorioDiario() {
     if (horaActual < horaObjetivo) return;
 
     const mensaje = obtenerMensajeRotativo();
-    configuracionApp.ultimoAvisoFecha = FECHA_HOY_ISO;
+    configuracionApp.ultimoAvisoFecha = hoyLocal;
     guardarEnStorage(CLAVES_STORAGE.CONFIG, configuracionApp);
 
     mostrarBannerRecordatorio(mensaje);
-
-    if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification('Mis Finanzas • Recordatorio', { body: mensaje });
-    }
+    enviarNotificacionSistema('Mis Finanzas • Recordatorio', mensaje);
 }
 
 function iniciarAplicacion() {
