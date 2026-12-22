@@ -360,7 +360,7 @@ function actualizarTarjetaBalance(listaFiltrada) {
     }
 
     const movimientosPeriodoActual = configuracionApp.fechaInicioPeriodo
-        ? movimientos.filter(m => m.fecha >= configuracionApp.fechaInicioPeriodo || m.esBaseInicial)
+        ? movimientos.filter(m => m.fecha >= configuracionApp.fechaInicioPeriodo || m.esBaseInicial || m.idDeudaOrigen)
         : movimientos;
 
     const totalesPeriodo = calcularTotales(movimientosPeriodoActual);
@@ -820,18 +820,21 @@ function procesarCobroDeudasPendientes() {
 
     deudasActivas.forEach(deuda => {
         const valorCuota = Math.round(deuda.montoTotal / (deuda.cuotas || 1));
-        const yaCobradaEnFecha = movimientos.some(
-            m => m.idDeudaOrigen === deuda.id && m.fecha === deuda.fechaPago
+        const yaCobradaEstaCuota = movimientos.some(
+            m => m.idDeudaOrigen === deuda.id &&
+                 (m.fechaVencimiento === deuda.fechaPago || m.fecha === deuda.fechaPago)
         );
 
-        if (deuda.fechaPago <= FECHA_HOY_ISO && !yaCobradaEnFecha && valorCuota > 0) {
+        if (deuda.fechaPago <= FECHA_HOY_ISO && !yaCobradaEstaCuota && valorCuota > 0) {
+            const etiquetaFecha = deuda.fechaPago < FECHA_HOY_ISO ? ` (Vencía ${deuda.fechaPago})` : '';
             movimientos.push({
                 id: Date.now() + Math.floor(Math.random() * 1000),
                 tipo: 'deuda',
                 monto: valorCuota,
-                descripcion: `Cuota deuda: ${deuda.nombre}`,
+                descripcion: `Cuota deuda: ${deuda.nombre}${etiquetaFecha}`,
                 categoria: '📦 Otros',
-                fecha: deuda.fechaPago,
+                fecha: FECHA_HOY_ISO,
+                fechaVencimiento: deuda.fechaPago,
                 idDeudaOrigen: deuda.id
             });
             huboCambios = true;
@@ -842,7 +845,6 @@ function procesarCobroDeudasPendientes() {
         guardarEnStorage(CLAVES_STORAGE.MOVIMIENTOS, movimientos);
     }
 }
-
 
 function editarDeuda(id) {
     const deuda = deudasActivas.find(d => d.id === id);
