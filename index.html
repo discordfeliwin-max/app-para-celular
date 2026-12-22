@@ -161,15 +161,13 @@
             <button class="btn btn-primario" onclick="guardarConfiguracionSueldo()">Guardar Configuración</button>
         </div>
 
-        <div class="panel">
+            <div class="panel">
             <span class="titulo-seccion" style="margin-bottom:8px; display:block;">💰 Monto Inicial / Saldo Base</span>
             <small style="color:var(--texto-sec); display:block; margin-bottom:8px;">
                 Dinero base o saldo sobrante del periodo anterior que se suma a tu balance.
             </small>
             <input type="number" id="cfgSaldoInicial" placeholder="Monto base ($)">
-            <button class="btn btn-primario" onclick="guardarSaldoInicial()">
-                Guardar Saldo Base
-            </button>
+            <button class="btn btn-primario" onclick="guardarSaldoBase()">Guardar Saldo Base</button>
         </div>
 
         <div class="panel">
@@ -185,6 +183,21 @@
             </button>
             <ul id="listaDeudasConfig" style="margin-top:12px;"></ul>
         </div>
+                <div class="panel">
+            <span class="titulo-seccion" style="margin-bottom:8px; display:block;">🔔 Recordatorio Diario</span>
+            <small style="color:var(--texto-sec); display:block; margin-bottom:8px;">
+                Te avisará con mensajes distintos si llega esta hora y aún no has anotado movimientos hoy.
+            </small>
+            <div class="fila-doble">
+                <select id="cfgNotifActiva">
+                    <option value="si">Activado</option>
+                    <option value="no">Desactivado</option>
+                </select>
+                <input type="time" id="cfgNotifHora" value="20:00">
+            </div>
+            <button class="btn btn-primario" onclick="guardarConfigNotificacion()">Guardar Recordatorio</button>
+        </div>
+
 
         <div class="panel">
             <span class="titulo-seccion" style="margin-bottom:8px; display:block;">✂️ Cierre de Periodo (Corte)</span>

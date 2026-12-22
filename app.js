@@ -194,6 +194,7 @@ function agregarMovimiento(tipo) {
 
     guardarEnStorage(CLAVES_STORAGE.MOVIMIENTOS, movimientos);
     limpiarFormularioMovimiento();
+    obtenerElemento('bannerRecordatorio')?.remove();
     cambiarVista('control');
 }
 
@@ -358,13 +359,14 @@ function actualizarTarjetaBalance(listaFiltrada) {
         return;
     }
 
-    // Si hay un corte previo activo, el balance disponible parte desde esa fecha + saldo arrastrado
     const movimientosPeriodoActual = configuracionApp.fechaInicioPeriodo
-        ? movimientos.filter(m => m.fecha >= configuracionApp.fechaInicioPeriodo)
+        ? movimientos.filter(m => m.fecha >= configuracionApp.fechaInicioPeriodo || m.esBaseInicial)
         : movimientos;
 
     const totalesPeriodo = calcularTotales(movimientosPeriodoActual);
-    const saldoReal = totalesPeriodo.neto + Number(configuracionApp.saldoInicialPeriodo || 0);
+    const tieneMovBase = movimientosPeriodoActual.some(m => m.esBaseInicial);
+    const extraBase = tieneMovBase ? 0 : Number(configuracionApp.saldoInicialPeriodo || 0);
+    const saldoReal = totalesPeriodo.neto + extraBase;
 
     elementoSaldo.innerText = formatearMoneda(saldoReal);
     badgeFiltro.classList.add('oculto');
@@ -560,6 +562,37 @@ function renderizarGraficas() {
 // ==========================================
 // 9. SUELDO RECURRENTE Y CIERRE DE PERIODO
 // ==========================================
+
+function guardarSaldoBase() {
+    const montoBase = parseFloat(obtenerElemento('cfgSaldoInicial').value);
+
+    if (isNaN(montoBase) || montoBase < 0) {
+        alert('Ingresa un monto base válido.');
+        return;
+    }
+
+    configuracionApp.saldoInicialPeriodo = montoBase;
+    guardarEnStorage(CLAVES_STORAGE.CONFIG, configuracionApp);
+
+    movimientos = movimientos.filter(m => !m.esBaseInicial);
+
+    if (montoBase > 0) {
+        movimientos.unshift({
+            id: Date.now(),
+            tipo: 'ganancia',
+            monto: montoBase,
+            descripcion: '💰 Saldo Base / Monto Inicial',
+            categoria: '💼 Trabajo/Ventas',
+            fecha: FECHA_HOY_ISO,
+            esBaseInicial: true
+        });
+    }
+
+    guardarEnStorage(CLAVES_STORAGE.MOVIMIENTOS, movimientos);
+    renderizarControl();
+    alert('Saldo base guardado y actualizado en Control.');
+}
+
 function guardarConfiguracionSueldo() {
     configuracionApp.sueldoMonto = parseFloat(obtenerElemento('cfgSueldoMonto').value) || 0;
     configuracionApp.sueldoFrec = obtenerElemento('cfgSueldoFrec').value;
@@ -733,11 +766,16 @@ function verificarAutomatizaciones() {
     obtenerElemento('cfgSueldoFecha').value = configuracionApp.sueldoFecha;
     obtenerElemento('cfgCorteArrastre').value = configuracionApp.corteArrastre;
 }
+function verificarAutomatizaciones() 
+{
+    obtenerElemento('cfgSaldoInicial').value = configuracionApp.saldoInicialPeriodo || '';
+    procesarCobroDeudasPendientes();
+    const debeEjecutarSueldoAuto = configuracionApp.sueldoMonto > 0 &&
 
 // ==========================================
 // 9B. GESTIÓN DE DEUDAS ACTIVAS
 // ==========================================
-let deudasActivas = obtenerDeStorage('misDeudasPro', []);
+let, deudasActivas = obtenerDeStorage('misDeudasPro', []);
 let idDeudaEditando = null;
 
 function limpiarFormularioDeuda() {
@@ -770,9 +808,40 @@ function guardarDeuda() {
     }
 
     guardarEnStorage('misDeudasPro', deudasActivas);
+    procesarCobroDeudasPendientes();
     limpiarFormularioDeuda();
     renderizarDeudas();
+    renderizarControl();
 }
+
+function procesarCobroDeudasPendientes() {
+    let huboCambios = false;
+
+    deudasActivas.forEach(deuda => {
+        const valorCuota = Math.round(deuda.montoTotal / (deuda.cuotas || 1));
+        const yaCobradaEnFecha = movimientos.some(
+            m => m.idDeudaOrigen === deuda.id && m.fecha === deuda.fechaPago
+        );
+
+        if (deuda.fechaPago <= FECHA_HOY_ISO && !yaCobradaEnFecha && valorCuota > 0) {
+            movimientos.push({
+                id: Date.now() + Math.floor(Math.random() * 1000),
+                tipo: 'deuda',
+                monto: valorCuota,
+                descripcion: `Cuota deuda: ${deuda.nombre}`,
+                categoria: '📦 Otros',
+                fecha: deuda.fechaPago,
+                idDeudaOrigen: deuda.id
+            });
+            huboCambios = true;
+        }
+    });
+
+    if (huboCambios) {
+        guardarEnStorage(CLAVES_STORAGE.MOVIMIENTOS, movimientos);
+    }
+}
+
 
 function editarDeuda(id) {
     const deuda = deudasActivas.find(d => d.id === id);
@@ -918,15 +987,104 @@ function exportarWhatsApp(origen) {
 
     abrirWhatsAppConMensaje(construirMensajeMovimientos(titulo, movimientosFiltrados));
 }
+// ==========================================
+// 10B. RECORDATORIO DIARIO CON MENSAJES ROTATIVOS
+// ==========================================
+const MENSAJES_RECORDATORIO = [
+    '💡 ¿Un café, un pasaje o una venta hoy? Anótalo en 5 segundos antes de que se olvide.',
+    '🚀 Tu yo del futuro te agradecerá tener tus cuentas claras hoy. ¿Registramos el día?',
+    '🧠 Los gastos hormiga son invisibles hasta que los escribes. ¿Qué moviste hoy?',
+    '🎯 Cada registro te acerca a tu meta de ahorro. ¡Tómate 10 segundos y deja el día al día!',
+    '✨ No necesitas ser perfecto, solo constante. ¿Anotamos los movimientos de hoy?',
+    '💸 ¿Entró o salió dinero hoy? Un toque rápido ahora evita dolores de cabeza a fin de mes.',
+    '📊 Tus gráficas se ven geniales cuando tienen datos reales. ¡Actualiza tu día!',
+    '🔥 Mantén la racha viva: registra hoy aunque sea el gasto más pequeño.',
+    '🛡️ Controlar tu plata empieza por saber a dónde va. ¿Qué anotamos hoy?',
+    '⚡ Tip rápido: usa los Favoritos en Movimientos para registrar en 2 toques.',
+    '🌱 Pequeños registros diarios construyen grandes resultados. ¿Cómo estuvo tu bolsillo hoy?',
+    '👀 Hey, tu balance te extraña hoy. ¿Te faltó anotar algún gasto o ganancia?'
+];
+
+function obtenerMensajeRotativo() {
+    const ultimoIndice = Number(localStorage.getItem('ultimoMsgNotifIdx') ?? -1);
+    let nuevoIndice = Math.floor(Math.random() * MENSAJES_RECORDATORIO.length);
+    if (nuevoIndice === ultimoIndice) {
+        nuevoIndice = (nuevoIndice + 1) % MENSAJES_RECORDATORIO.length;
+    }
+    localStorage.setItem('ultimoMsgNotifIdx', nuevoIndice);
+    return MENSAJES_RECORDATORIO[nuevoIndice];
+}
+
+function guardarConfigNotificacion() {
+    const activa = obtenerElemento('cfgNotifActiva').value === 'si';
+    const hora = obtenerElemento('cfgNotifHora').value || '20:00';
+
+    configuracionApp.notifActiva = activa;
+    configuracionApp.notifHora = hora;
+    guardarEnStorage(CLAVES_STORAGE.CONFIG, configuracionApp);
+
+    if (activa && 'Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+    }
+
+    alert(activa
+        ? `Recordatorio activado para las ${hora}.`
+        : 'Recordatorio diario desactivado.');
+}
+
+function mostrarBannerRecordatorio(mensaje) {
+    if (obtenerElemento('bannerRecordatorio')) return;
+    const banner = document.createElement('div');
+    banner.id = 'bannerRecordatorio';
+    banner.style.cssText = 'background:rgba(99,102,241,0.18); border:1px solid var(--acento); padding:12px; border-radius:14px; margin-bottom:14px; font-size:13px; display:flex; justify-content:space-between; align-items:center; gap:8px;';
+    banner.innerHTML = `
+        <span>${mensaje}</span>
+        <button class="btn btn-primario" style="width:auto; margin:0; padding:6px 10px; font-size:11px;" onclick="this.parentElement.remove(); cambiarVista('gestion');">Anotar</button>
+    `;
+    const vistaControl = obtenerElemento('vista-control');
+    if (vistaControl) vistaControl.prepend(banner);
+}
+
+function verificarRecordatorioDiario() {
+    if (configuracionApp.notifActiva === false) return;
+    if (configuracionApp.ultimoAvisoFecha === FECHA_HOY_ISO) return;
+
+    const hayMovimientosHoy = movimientos.some(m => m.fecha === FECHA_HOY_ISO && !m.esBaseInicial);
+    if (hayMovimientosHoy) return;
+
+    const ahora = new Date();
+    const horaActual = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
+    const horaObjetivo = configuracionApp.notifHora || '20:00';
+
+    if (horaActual < horaObjetivo) return;
+
+    const mensaje = obtenerMensajeRotativo();
+    configuracionApp.ultimoAvisoFecha = FECHA_HOY_ISO;
+    guardarEnStorage(CLAVES_STORAGE.CONFIG, configuracionApp);
+
+    mostrarBannerRecordatorio(mensaje);
+
+    if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('Mis Finanzas • Recordatorio', { body: mensaje });
+    }
+}
 
 function iniciarAplicacion() {
     obtenerElemento('fecha').valueAsDate = new Date();
     obtenerElemento('mesReporte').value = FECHA_HOY_ISO.slice(0, 7);
 
+    if (obtenerElemento('cfgNotifActiva')) {
+        obtenerElemento('cfgNotifActiva').value = configuracionApp.notifActiva === false ? 'no' : 'si';
+        obtenerElemento('cfgNotifHora').value = configuracionApp.notifHora || '20:00';
+    }
+
     inicializarTema();
     verificarAutomatizaciones();
     renderizarControl();
+    verificarRecordatorioDiario();
+    setInterval(verificarRecordatorioDiario, 60000);
 }
+
 function calcularIndicadoresSalud(totales) {
     const ingresos = totales.ganado;
     const totalDeudasActivas = deudasActivas.reduce((acc, d) => acc + d.montoTotal, 0);
@@ -998,4 +1156,4 @@ function generarRadiografiaPDF() {
 
     window.print();
 }
-iniciarAplicacion();
+iniciarAplicacion(); }
