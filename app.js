@@ -777,6 +777,44 @@ function verificarAutomatizaciones() {
 // ==========================================
 let deudasActivas = obtenerDeStorage('misDeudasPro', []);
 
+let idDeudaEditando = null;
+
+function limpiarFormularioDeuda() {
+    idDeudaEditando = null;
+    obtenerElemento('deudaNombre').value = '';
+    obtenerElemento('deudaMonto').value = '';
+    obtenerElemento('deudaCuotas').value = '';
+    obtenerElemento('deudaFecha').value = FECHA_HOY_ISO;
+    obtenerElemento('btnGuardarDeuda').innerText = '+ Agregar Deuda';
+}
+
+function guardarDeuda() {
+    const nombre = obtenerElemento('deudaNombre').value.trim();
+    const montoTotal = parseFloat(obtenerElemento('deudaMonto').value);
+    const cuotas = parseInt(obtenerElemento('deudaCuotas').value, 10) || 1;
+    const fechaPago = obtenerElemento('deudaFecha').value || FECHA_HOY_ISO;
+
+    if (!nombre || !montoTotal || montoTotal <= 0) {
+        alert('Ingresa el nombre y el monto total de la deuda.');
+        return;
+    }
+
+    if (idDeudaEditando) {
+        const idx = deudasActivas.findIndex(d => d.id === idDeudaEditando);
+        if (idx !== -1) {
+            deudasActivas[idx] = { id: idDeudaEditando, nombre, montoTotal, cuotas, fechaPago };
+        }
+    } else {
+        deudasActivas.push({ id: Date.now(), nombre, montoTotal, cuotas, fechaPago });
+    }
+
+    guardarEnStorage('misDeudasPro', deudasActivas);
+    procesarCobroDeudasPendientes();
+    limpiarFormularioDeuda();
+    renderizarDeudas();
+    renderizarControl();
+}
+
 function procesarCobroDeudasPendientes() {
     let huboCambios = false;
 
